@@ -7,6 +7,9 @@
 tools/asm
 tools/sim
 
+## Ignore generated htdocs site output
+htdocs/build/
+
 ## Ignore gcc related files
 
 *.diff
