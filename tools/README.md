@@ -42,7 +42,7 @@ The same result with the Docker CLI:
 
 ```bash
 docker build -t relaysbc-tools-builder .
-docker run --rm -v "$(pwd)/build:/src/build" relaysbc-tools-builder
+docker run --rm -v "$(pwd)/build:/src/build:z" relaysbc-tools-builder
 ```
 
 Do not pass `-u` to `docker run`. The image needs to start as root so it
