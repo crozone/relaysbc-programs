@@ -1,0 +1,7 @@
+services:
+  builder:
+    build: .
+    image: relaysbc-htdocs-builder
+    user: "1000:1000"
+    volumes:
+      - ./build:/src/build
