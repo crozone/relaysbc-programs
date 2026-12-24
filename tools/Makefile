@@ -1,68 +1,62 @@
 # Compiler settings
-CC_LINUX = gcc
+CC = gcc
 CC_WIN = x86_64-w64-mingw32-gcc
 CFLAGS = -g -Wall
-LIBS_LINUX =
-LIBS_WIN = -lws2_32  # For Windows, if needed (e.g., for socket functions)
+LIBS =
+LIBS_WIN =
 
 # Source and object files
 OBJS = asm.o util.o main.o
 SIM_OBJS = sim.o util.o io.o
 
-# Output directory
-BUILD_DIR = ./build/tools
+# Output directories
+BUILDDIR = build
+OBJDIR = $(BUILDDIR)/obj
 
-# Default target: build both Linux and Windows binaries
-all: linux windows
+# Default target: Linux assembler and simulator
+all: linux
 
-# Linux binaries
-linux: $(BUILD_DIR)/asm $(BUILD_DIR)/sim
+linux: $(BUILDDIR)/asm $(BUILDDIR)/sim
 
-$(BUILD_DIR)/asm: $(addprefix $(BUILD_DIR)/, $(OBJS))
-	@mkdir -p $(BUILD_DIR)
-	$(CC_LINUX) $(CFLAGS) -o $@ $^ $(LIBS_LINUX)
+windows: $(BUILDDIR)/asm.exe $(BUILDDIR)/sim.exe
 
-$(BUILD_DIR)/sim: $(addprefix $(BUILD_DIR)/, $(SIM_OBJS))
-	@mkdir -p $(BUILD_DIR)
-	$(CC_LINUX) $(CFLAGS) -o $@ $^ $(LIBS_LINUX)
+$(BUILDDIR)/asm: $(addprefix $(OBJDIR)/, $(OBJS)) | $(BUILDDIR)
+	$(CC) $(CFLAGS) -o $@ $^ $(LIBS)
 
-# Windows binaries
-windows: $(BUILD_DIR)/asm.exe $(BUILD_DIR)/sim.exe
+$(BUILDDIR)/sim: $(addprefix $(OBJDIR)/, $(SIM_OBJS)) | $(BUILDDIR)
+	$(CC) $(CFLAGS) -o $@ $^ $(LIBS)
 
-$(BUILD_DIR)/asm.exe: $(addprefix $(BUILD_DIR)/win_, $(OBJS))
-	@mkdir -p $(BUILD_DIR)
+$(BUILDDIR)/asm.exe: $(addprefix $(OBJDIR)/win_, $(OBJS)) | $(BUILDDIR)
 	$(CC_WIN) $(CFLAGS) -o $@ $^ $(LIBS_WIN)
 
-$(BUILD_DIR)/sim.exe: $(addprefix $(BUILD_DIR)/win_, $(SIM_OBJS))
-	@mkdir -p $(BUILD_DIR)
+$(BUILDDIR)/sim.exe: $(addprefix $(OBJDIR)/win_, $(SIM_OBJS)) | $(BUILDDIR)
 	$(CC_WIN) $(CFLAGS) -o $@ $^ $(LIBS_WIN)
+
+$(BUILDDIR) $(OBJDIR):
+	mkdir -p $@
 
 # Compile source files for Linux
-$(BUILD_DIR)/%.o: %.c
-	@mkdir -p $(BUILD_DIR)
-	$(CC_LINUX) -c $(CFLAGS) $< -o $@
-	@$(CC_LINUX) -MM $(CFLAGS) $< > $(BUILD_DIR)/$*.d
-	@sed -e 's|.*:|$(BUILD_DIR)/$*.o:|' < $(BUILD_DIR)/$*.d > $(BUILD_DIR)/$*.d.tmp
-	@sed -e 's/.*://' -e 's/\\$$//' < $(BUILD_DIR)/$*.d | fmt -1 | sed -e 's/^ *//' -e 's/$$/:/' >> $(BUILD_DIR)/$*.d.tmp
-	@mv -f $(BUILD_DIR)/$*.d.tmp $(BUILD_DIR)/$*.d
-	@rm -f $(BUILD_DIR)/$*.d
+$(OBJDIR)/%.o: %.c | $(OBJDIR)
+	$(CC) -c $(CFLAGS) $< -o $@
+	@$(CC) -MM $(CFLAGS) $< > $(OBJDIR)/$*.d
+	@sed -e 's|.*:|$(OBJDIR)/$*.o:|' < $(OBJDIR)/$*.d > $(OBJDIR)/$*.d.tmp
+	@sed -e 's/.*://' -e 's/\\$$//' < $(OBJDIR)/$*.d | fmt -1 | sed -e 's/^ *//' -e 's/$$/:/' >> $(OBJDIR)/$*.d.tmp
+	@mv -f $(OBJDIR)/$*.d.tmp $(OBJDIR)/$*.d
+	@rm -f $(OBJDIR)/$*.d
 
 # Compile source files for Windows
-$(BUILD_DIR)/win_%.o: %.c
-	@mkdir -p $(BUILD_DIR)
+$(OBJDIR)/win_%.o: %.c | $(OBJDIR)
 	$(CC_WIN) -c $(CFLAGS) $< -o $@
-	@$(CC_WIN) -MM $(CFLAGS) $< > $(BUILD_DIR)/win_$*.d
-	@sed -e 's|.*:|$(BUILD_DIR)/win_$*.o:|' < $(BUILD_DIR)/win_$*.d > $(BUILD_DIR)/win_$*.d.tmp
-	@sed -e 's/.*://' -e 's/\\$$//' < $(BUILD_DIR)/win_$*.d | fmt -1 | sed -e 's/^ *//' -e 's/$$/:/' >> $(BUILD_DIR)/win_$*.d.tmp
-	@mv -f $(BUILD_DIR)/win_$*.d.tmp $(BUILD_DIR)/win_$*.d
-	@rm -f $(BUILD_DIR)/win_$*.d
+	@$(CC_WIN) -MM $(CFLAGS) $< > $(OBJDIR)/win_$*.d
+	@sed -e 's|.*:|$(OBJDIR)/win_$*.o:|' < $(OBJDIR)/win_$*.d > $(OBJDIR)/win_$*.d.tmp
+	@sed -e 's/.*://' -e 's/\\$$//' < $(OBJDIR)/win_$*.d | fmt -1 | sed -e 's/^ *//' -e 's/$$/:/' >> $(OBJDIR)/win_$*.d.tmp
+	@mv -f $(OBJDIR)/win_$*.d.tmp $(OBJDIR)/win_$*.d
+	@rm -f $(OBJDIR)/win_$*.d
 
-# Clean up
 clean:
-	/bin/rm -rf $(BUILD_DIR)
+	/bin/rm -rf $(BUILDDIR)
 
-# Include dependency files
--include $(addprefix $(BUILD_DIR)/, $(OBJS:.o=.d))
--include $(addprefix $(BUILD_DIR)/win_, $(OBJS:.o=.d))
--include $(addprefix $(BUILD_DIR)/, $(SIM_OBJS:.o=.d))
--include $(addprefix $(BUILD_DIR)/win_, $(SIM_OBJS:.o=.d))
+-include $(addprefix $(OBJDIR)/, $(OBJS:.o=.d))
+-include $(addprefix $(OBJDIR)/win_, $(OBJS:.o=.d))
+-include $(addprefix $(OBJDIR)/, $(SIM_OBJS:.o=.d))
+-include $(addprefix $(OBJDIR)/win_, $(SIM_OBJS:.o=.d))

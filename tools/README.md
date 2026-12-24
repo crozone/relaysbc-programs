@@ -8,29 +8,42 @@ build.
 
 Type 'make' in the tools directory to build the simulator and assembler.
 
-## Building with Docker Compose
+Generated files are written to `build/` and are not committed.
 
-To build the `sim` and `asm` binaries using Docker Compose, ensure Docker and Docker Compose are installed on your system.
+## Local build
 
-1. Navigate to the `tools` directory:
-   ```
-   cd tools
-   ```
+```bash
+make
+```
 
-2. Run the Docker Compose command to build and generate the binaries:
-   ```
-   docker-compose up
-   ```
+This writes the Linux `asm` and `sim` binaries into `build/`.
 
-   This will:
-   - Build a Docker image with the necessary build tools (GCC, Make, MinGW for cross-compilation).
-   - Compile the source code for both Linux and Windows binaries.
-   - Output the binaries to the `../build/tools/` directory.
+If MinGW is installed, `make windows` writes `asm.exe` and `sim.exe` into
+the same directory.
 
-   The generated binaries include:
-   - `asm` and `sim` (Linux executables)
-   - `asm.exe` and `sim.exe` (Windows executables)
+`make clean` removes `build/`.
 
-3. After the build completes, the binaries will be available in `../build/tools/`.
+## Docker
 
-Note: The Docker container mounts the `../build` directory to persist the output.
+From this directory, build the Linux and Windows binaries into `build/`
+and stop:
+
+```bash
+mkdir -p build
+docker compose up --build
+```
+
+The container runs `make all windows` and exits. The generated binaries
+are `asm`, `sim`, `asm.exe`, and `sim.exe`.
+
+The same result with the Docker CLI:
+
+```bash
+mkdir -p build
+docker build -t relaysbc-tools-builder .
+docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)/build:/src/build" relaysbc-tools-builder
+```
+
+The image is Ubuntu 24.04 with GCC and MinGW, and it runs as a non-root
+user. Compose writes `build/` as uid 1000. If that is not your user, pass
+`-u` as in the Docker CLI example so the files in `build/` are owned by you.

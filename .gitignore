@@ -3,14 +3,14 @@
 .vs/
 .vscode/
 
-## Ignore build dir
-build
-
 ## Ignore tools binaries
 tools/asm
 tools/asm.exe
 tools/sim
 tools/sim.exe
+
+## Ignore generated tools build output
+tools/build/
 
 ## Ignore gcc related files
 

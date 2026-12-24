@@ -1,23 +1,23 @@
-# Use a lightweight base image with gcc and mingw-w64
+# syntax=docker/dockerfile:1
+
 FROM ubuntu:24.04
 
-# Install necessary tools: make, gcc, mingw-w64
-RUN apt-get update && apt-get install -y \
+# Ubuntu 24.04 already provides uid 1000. Run the build as that user.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     make \
     gcc \
-    g++ \
+    libc6-dev \
     mingw-w64 \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /src/build \
+    && chown 1000:1000 /src /src/build
 
-# Set working directory
-WORKDIR /app
+WORKDIR /src
 
-# Copy project files (Makefile and source files)
-COPY *.c ./
-COPY *.h ./
-COPY Makefile .
+COPY --chown=1000:1000 Makefile ./
+COPY --chown=1000:1000 *.c *.h ./
 
-# Create build directory and run make
-RUN mkdir -p /app/build
+USER 1000:1000
 
-ENTRYPOINT ["make", "all"]
+# Bind-mount host tools/build onto /src/build to collect the binaries.
+CMD ["make", "all", "windows"]
