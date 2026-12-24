@@ -1,0 +1,34 @@
+# Main microcontroller firmware for PIC24FV32KA301.
+# Linux builds use the Microchip XC16 compiler.
+# The original MPLAB/Cygwin Makefile is unchanged; plain `make` uses that file.
+
+CC = xc16-gcc
+HX = xc16-bin2hex
+MCU = 24FV32KA301
+CFLAGS = -mcpu=$(MCU) -D__DEBUG -Wall
+LDFLAGS = -mcpu=$(MCU) -Wl,-Tp$(MCU).gld,--defsym=__MPLAB_BUILD=1,--defsym=__MPLAB_DEBUG=1,-Map=$(BUILDDIR)/main.map,--report-mem
+
+BUILDDIR = build
+SRCS = main.c utils.c io.c pic.c symtab.c
+OBJS = $(addprefix $(BUILDDIR)/, $(SRCS:.c=.o))
+HDRS = io.h pic.h symtab.h utils.h
+
+all: $(BUILDDIR)/main.hex
+
+$(BUILDDIR):
+	mkdir -p $(BUILDDIR)
+
+$(BUILDDIR)/%.o: %.c $(HDRS) | $(BUILDDIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILDDIR)/main.elf: $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(OBJS)
+
+$(BUILDDIR)/main.hex: $(BUILDDIR)/main.elf
+	$(HX) $<
+	@# xc16-bin2hex writes the hex next to the ELF.
+
+clean:
+	/bin/rm -rf $(BUILDDIR)
+
+.PHONY: all clean

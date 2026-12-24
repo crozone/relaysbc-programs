@@ -1,0 +1,6 @@
+services:
+  builder:
+    build: .
+    image: relaysbc-pic-kbddisp-builder
+    volumes:
+      - ./build:/src/build:z

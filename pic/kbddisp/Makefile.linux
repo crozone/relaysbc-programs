@@ -1,0 +1,27 @@
+# Keyboard/display firmware for PIC16F720.
+# Linux builds use gpasm from gputils, an MPASM-compatible assembler.
+# The original MPLAB/Cygwin Makefile is unchanged; plain `make` uses that file.
+
+AS = gpasm
+ASFLAGS = -p p16f720
+BUILDDIR = build
+
+# gpasm rejects spaces around ':' in cblock members. MPASM accepts both.
+# Assemble a build copy so the committed MPASM sources stay unchanged.
+SED_CBLOCK = sed -E '/^[[:space:]]*;/!s/[[:space:]]+:[[:space:]]+/:/g'
+
+all: $(BUILDDIR)/kbddisp.hex
+
+$(BUILDDIR):
+	mkdir -p $(BUILDDIR)
+
+$(BUILDDIR)/main.asm: main.asm | $(BUILDDIR)
+	$(SED_CBLOCK) $< > $@
+
+$(BUILDDIR)/kbddisp.hex: $(BUILDDIR)/main.asm macros.inc uart.inc
+	$(AS) $(ASFLAGS) -I . -o $@ $(BUILDDIR)/main.asm
+
+clean:
+	/bin/rm -rf $(BUILDDIR)
+
+.PHONY: all clean

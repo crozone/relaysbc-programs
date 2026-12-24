@@ -7,6 +7,10 @@
 tools/asm
 tools/sim
 
+## Ignore generated PIC firmware build output
+pic/main/build/
+pic/kbddisp/build/
+
 ## Ignore gcc related files
 
 *.diff
