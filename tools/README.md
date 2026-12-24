@@ -29,21 +29,24 @@ From this directory, build the Linux and Windows binaries into `build/`
 and stop:
 
 ```bash
-mkdir -p build
 docker compose up --build
 ```
 
-The container runs `make all windows` and exits. The generated binaries
-are `asm`, `sim`, `asm.exe`, and `sim.exe`.
+The container starts as root, makes the mounted `build/` directory
+writable by uid 1000, then runs `make all windows` as that user and
+exits. The generated binaries are `asm`, `sim`, `asm.exe`, and `sim.exe`,
+owned by uid 1000. This works whether `build/` already exists or Docker
+creates it.
 
 The same result with the Docker CLI:
 
 ```bash
-mkdir -p build
 docker build -t relaysbc-tools-builder .
-docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)/build:/src/build" relaysbc-tools-builder
+docker run --rm -v "$(pwd)/build:/src/build" relaysbc-tools-builder
 ```
 
-The image is Ubuntu 24.04 with GCC and MinGW, and it runs as a non-root
-user. Compose writes `build/` as uid 1000. If that is not your user, pass
-`-u` as in the Docker CLI example so the files in `build/` are owned by you.
+Do not pass `-u` to `docker run`. The image needs to start as root so it
+can fix ownership of `build/`, including when Docker creates that
+directory. The entrypoint then drops to uid 1000 before compiling.
+
+The image is Ubuntu 24.04 with GCC and MinGW.
