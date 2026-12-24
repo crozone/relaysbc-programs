@@ -1,0 +1,6 @@
+services:
+  builder:
+    build: .
+    image: relaysbc-pic-main-builder
+    volumes:
+      - ./build:/src/build:z

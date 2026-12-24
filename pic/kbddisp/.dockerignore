@@ -1,0 +1,15 @@
+# Build context is pic/kbddisp/. Keep sources; leave out docs, VCS, and generated output.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+compose.yaml
+README.md
+NMakefile
+kbddisp.mcp
+build
+*.md
+.env
+.env.*
+*.pem
+*.key

@@ -9,5 +9,5 @@ build.
 Type 'make' in the tools directory to build the simulator and assembler.
 
 The original Makefiles in `main/` and `kbddisp/` are unchanged. Linux
-builds use `Makefile.linux` in each directory and write generated files
-to `build/`. See `main/README.md` and `kbddisp/README.md`.
+and Docker builds use `Makefile.linux` in each directory and write
+generated files to `build/`. See `main/README.md` and `kbddisp/README.md`.

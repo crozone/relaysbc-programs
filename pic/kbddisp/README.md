@@ -29,3 +29,29 @@ assembles a normalized copy of `main.asm` and leaves the committed source
 unchanged.
 
 `make -f Makefile.linux clean` removes `build/`.
+
+## Docker
+
+From this directory, build the hex file into `build/` and stop:
+
+```bash
+docker compose up --build
+```
+
+The container starts as root, makes the mounted `build/` directory
+writable by uid 1000, then runs `make -f Makefile.linux all` as that
+user and exits. The generated file is `kbddisp.hex`, owned by uid 1000.
+This works whether `build/` already exists or Docker creates it.
+
+The same result with the Docker CLI:
+
+```bash
+docker build -t relaysbc-pic-kbddisp-builder .
+docker run --rm -v "$(pwd)/build:/src/build:z" relaysbc-pic-kbddisp-builder
+```
+
+Do not pass `-u` to `docker run`. The image needs to start as root so it
+can fix ownership of `build/`, including when Docker creates that
+directory. The entrypoint then drops to uid 1000 before assembling.
+
+The image is Ubuntu 24.04 with gputils.
