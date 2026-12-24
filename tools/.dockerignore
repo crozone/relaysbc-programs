@@ -1,0 +1,13 @@
+# Build context is tools/. Keep sources; leave out docs, VCS, and generated output.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+compose.yaml
+README.md
+build
+*.md
+.env
+.env.*
+*.pem
+*.key

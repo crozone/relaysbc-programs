@@ -1,0 +1,6 @@
+services:
+  builder:
+    build: .
+    image: relaysbc-tools-builder
+    volumes:
+      - ./build:/src/build:z
