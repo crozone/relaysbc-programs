@@ -1,0 +1,14 @@
+# Build context is htdocs/. Keep sources; leave out docs, VCS, and generated output.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+compose.yaml
+README.md
+html.c
+build
+*.md
+.env
+.env.*
+*.pem
+*.key
