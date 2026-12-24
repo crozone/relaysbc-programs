@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  relay-trainer-tools:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../build:/app/build
